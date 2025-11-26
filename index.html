@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Simple Present – SaSa's Workshop</title>
+<style>
+ body { font-family: Arial, sans-serif; background:#f2f6f9; margin:0; padding:0; }
+ header { text-align:center; padding:20px; background:#e1eef7; border-bottom:4px solid #b3d1e6; }
+ .container { max-width:900px; margin:auto; padding:20px; }
+ .card { background:white; padding:20px; border-radius:10px; box-shadow:0 0 10px rgba(0,0,0,0.1); }
+ .btn { background:#4a90e2; color:white; padding:10px 20px; border-radius:6px; cursor:pointer; display:inline-block; }
+ .btn:hover { background:#3b78c1; }
+ .hidden { display:none; }
+ #countdown { font-size:4rem; text-align:center; margin-top:40px; }
+ .sentence { font-size:1.2rem; margin-bottom:20px; }
+ .option { display:block; padding:8px; margin:6px 0; background:#eef4fb; border-radius:6px; cursor:pointer; }
+ .feedback { font-weight:bold; margin-top:10px; }
+ .wrong { color:red; }
+ .correct { color:green; }
+</style>
+</head>
+<body>
+<header><h1>Simple Present – SaSa's Workshop & Coding Office</h1></header>
+<div class="container">
+
+<div id="countdown"></div>
+<div id="lesson" class="card hidden">
+ <p id="lessonSentence" class="sentence"></p>
+ <button class="btn" onclick="nextLessonSentence()">Next</button>
+</div>
+
+<div id="quiz" class="card hidden">
+ <p id="quizQuestion" class="sentence"></p>
+ <div id="quizOptions"></div>
+ <p id="quizFeedback" class="feedback"></p>
+ <button id="nextQuizBtn" class="btn hidden" onclick="nextQuizQuestion()">Next</button>
+</div>
+
+</div>
+
+<script>
+// --- Countdown ---
+let counter = 10;
+const countdownEl = document.getElementById('countdown');
+const lessonEl = document.getElementById('lesson');
+
+const countdown = setInterval(() => {
+ countdownEl.textContent = counter;
+ counter--;
+ if(counter < 0){ clearInterval(countdown); countdownEl.classList.add('hidden'); startLesson(); }
+}, 1000);
+
+// --- Lesson sentences --- (Hungarian explanations)
+const lessonSentences = [
+ "Az egyszerű jelen időt akkor használjuk, amikor valami rendszeresen történik.",
+ "Állító mondatokban az alany után az ige alapalakja jön, he/she/it esetén s végződéssel.",
+ "Tagadó mondatokban a don't vagy doesn't segédigét használjuk.",
+ "Kérdő mondatokban a do vagy does kerül a mondat elejére.",
+ "Az idő- és helyhatározók gyakran segítenek megérteni a cselekvés gyakoriságát.",
+];
+
+let lessonIndex = 0;
+function startLesson(){ lessonEl.classList.remove('hidden'); showLessonSentence(); }
+function showLessonSentence(){ document.getElementById('lessonSentence').textContent = lessonSentences[lessonIndex]; }
+function nextLessonSentence(){ lessonIndex++; if(lessonIndex >= lessonSentences.length){ lessonEl.classList.add('hidden'); startQuiz(); } else showLessonSentence(); }
+
+// --- Funny praise messages ---
+const praises = [
+ "You're on fire, buddy! 🔥",
+ "SaSa would high-five you for that! 🙌",
+ "Boom! Nailed it, my friend! 💥",
+ "Legend move! 😎",
+ "You code like a wizard today! 🧙‍♂️✨",
+ "Motor revved and ready – great job! 🏍️",
+];
+
+// --- Quiz questions ---
+const quizData = [
+ {q:"SaSa ___ in his workshop every day.", a:"works", o:["work","works","working"], exp:"Simple present, he/she/it → verb + s."},
+ {q:"He ___ programs for data collection.", a:"writes", o:["write","writes","writing"], exp:"He/she/it → verb + s."},
+ {q:"He ___ motorcycles.", a:"likes", o:["like","likes","is liking"], exp:"State verb in simple present → likes."},
+ {q:"He ___ in the home office on weekends.", a:"doesn't work", o:["don't work","doesn't work","isn't work"], exp:"Negative: doesn't + base verb."},
+ {q:"SaSa ___ code when the internet is slow.", a:"doesn't write", o:["doesn't write","don't writes","isn't writing"], exp:"Negative simple present → doesn't + base verb."},
+ {q:"___ SaSa work in a workshop?", a:"Does", o:["Do","Does","Is"], exp:"Yes/No question: Does + subject + base verb."},
+ {q:"He ___ home at 7 every morning.", a:"leaves", o:["leave","leaves","is leaving"], exp:"He/she/it → verb + s."},
+ {q:"SaSa and his friend ___ data together.", a:"collect", o:["collect","collects","collecting"], exp:"They → base verb."},
+ {q:"They ___ motorcycles in the garage.", a:"repair", o:["repair","repairs","repairing"], exp:"They → base verb."},
+ {q:"He ___ coffee in the morning.", a:"drinks", o:["drink","drinks","is drinking"], exp:"He/she/it → verb + s."},
+];
+
+let quizIndex = 0;
+const quizEl = document.getElementById('quiz');
+const quizQ = document.getElementById('quizQuestion');
+const quizOptions = document.getElementById('quizOptions');
+const quizFeedback = document.getElementById('quizFeedback');
+const nextQuizBtn = document.getElementById('nextQuizBtn');
+
+function startQuiz(){ quizEl.classList.remove('hidden'); loadQuizQuestion(); }
+
+function loadQuizQuestion(){
+ quizFeedback.textContent = "";
+ nextQuizBtn.classList.add('hidden');
+ const q = quizData[quizIndex];
+ quizQ.textContent = q.q;
+ quizOptions.innerHTML = '';
+ q.o.forEach(opt => {
+   const btn = document.createElement('div');
+   btn.className = 'option';
+   btn.textContent = opt;
+   btn.onclick = () => checkAnswer(opt);
+   quizOptions.appendChild(btn);
+ });
+}
+
+function checkAnswer(selected){
+ const q = quizData[quizIndex];
+ if(selected === q.a){
+   quizFeedback.textContent = praises[Math.floor(Math.random()*praises.length)];
+   quizFeedback.className = 'feedback correct';
+   nextQuizBtn.classList.remove('hidden');
+ } else {
+   quizFeedback.textContent = q.exp;
+   quizFeedback.className = 'feedback wrong';
+ }
+}
+
+function nextQuizQuestion(){
+ quizIndex++;
+ if(quizIndex >= quizData.length){ quizEl.innerHTML = '<h2>Great work, my friend! You finished all questions! 🚀</h2>'; return; }
+ loadQuizQuestion();
+}
+</script>
+</body>
+</html>
